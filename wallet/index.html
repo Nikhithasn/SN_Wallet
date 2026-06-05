@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SN WALLET - Dashboard</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">💼</div>
+                <h1 class="login-title">SN WALLET</h1>
+                <p class="login-subtitle">Track your spending smartly</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="login-form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="loginName" placeholder="Enter your name" required>
+                </div>
+                <div class="login-form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                </div>
+                <button type="submit" class="login-submit-btn">🚀 SIGN IN</button>
+            </form>
+
+            <div class="user-list" id="userListContainer" style="display: none;">
+                <p class="user-list-title">Recent Users</p>
+                <div id="userListItems"></div>
+            </div>
+
+            <button type="button" class="logout-btn" id="clearDataBtn" style="display: none;">🗑️ CLEAR ALL DATA</button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD SCREEN -->
+    <div id="dashboardScreen" class="hidden">
+    <div class="app-container">
+        <header>
+            <div class="logo-section">
+                <div class="logo-icon">💼</div>
+                <h1 class="logo-text">SN WALLET</h1>
+            </div>
+            <div class="profile-section">
+                <div class="avatar" id="headerAvatar">AM</div>
+                <span style="font-size: 14px; font-weight: 600; color: #334155;" id="headerUserName">Alex M.</span>
+                <button type="button" style="background: #fee2e2; color: #dc2626; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.2s;" onclick="logout()" title="Sign out">🚪 Logout</button>
+            </div>
+        </header>
+
+        <div class="title-row">
+            <div>
+                <span class="main-title" id="dashboardTitle">DASHBOARD June 2026</span>
+            </div>
+            <button type="button" class="budget-setting-btn" onclick="toggleBudgetModal(true)">⚙️ Set Budget</button>
+        </div>
+
+        <div id="budgetWarning" class="budget-warning"></div>
+        
+        <section class="stats-grid">
+            <div class="stat-card">
+                <p class="stat-label">Total Spent (Month)</p>
+                <p id="monthTotalText" class="stat-value">₹12,455.00</p>
+                <p class="stat-meta" id="daysRemainingText">21 days remaining</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Today's Spending</p>
+                <p id="todayTotalText" class="stat-value">₹420.00</p>
+                <p class="stat-meta" id="todayItemsText">3 items today</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Remaining Budget</p>
+                <p id="budgetLeftText" class="stat-value">₹7,545.00</p>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="workspace-grid">
+            
+            <div class="panel">
+                <h3 class="panel-title">➕ Log New Expense</h3>
+                <form id="expenseForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Amount (₹)</label>
+                            <input type="number" id="expAmount" step="1" required value="250">
+                        </div>
+                        <div class="form-group">
+                            <div class="form-label-container">
+                                <label>Category</label>
+                                <button type="button" onclick="toggleModal(true)" class="custom-btn-link">+ Custom</button>
+                            </div>
+                            <select id="expCategory">
+                                <option value="Food">🍔 Food</option>
+                                <option value="Transport">🚗 Transport</option>
+                                <option value="Entertainment">🎬 Entertainment</option>
+                                <option value="Shopping">🛍️ Shopping</option>
+                                <option value="Bills">📦 Bills</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" id="expDesc" required value="Swiggy Lunch">
+                        </div>
+                        <div class="form-group">
+                            <label>Datepicker</label>
+                            <input type="date" id="expDate" value="2026-05-25">
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">🚀 ADD EXPENSE</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h3 class="panel-title">🍰 Where is it going?</h3>
+                <div class="chart-flex-wrapper">
+                    <div class="chart-relative-box">
+                        <canvas id="spendingChart"></canvas>
+                        <div class="chart-center-overlay">
+                            <span class="overlay-lbl">TOTAL:</span>
+                            <span id="centerTotalText" class="overlay-val">₹12,455.00</span>
+                        </div>
+                    </div>
+                    <div id="chartLegendGrid" class="legend-grid">
+                        </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="table-panel">
+            <div class="table-header-box">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3 class="stat-label" style="color:#475569; margin: 0;">🕒 Recent Transactions</h3>
+                    <div class="transaction-tabs">
+                        <button class="tab-btn active" onclick="filterTransactionsByPeriod('all')" data-period="all">All</button>
+                        <button class="tab-btn" onclick="filterTransactionsByPeriod('7days')" data-period="7days">7 Days</button>
+                        <button class="tab-btn" onclick="filterTransactionsByPeriod('30days')" data-period="30days">30 Days</button>
+                        <button class="tab-btn" onclick="filterTransactionsByPeriod('today')" data-period="today">Today</button>
+                    </div>
+                </div>
+            </div>
+            <div class="table-scroll-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th style="text-align: right;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionTableBody">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    </div>
+    <!-- END DASHBOARD SCREEN -->
+
+    <div id="categoryModal" class="modal-mask">
+        <div class="modal-body">
+            <h4 class="modal-head-title">Create New Category</h4>
+            <p class="modal-sub">Add your custom tracking variables safely.</p>
+            <form id="categoryForm">
+                <input type="text" id="newCatName" required placeholder="e.g., Gym, Gifts, Medical">
+                <div class="modal-actions">
+                    <button type="button" onclick="toggleModal(false)" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Create</button>
+                </div>
+            </form>
+
+            <div class="category-list" id="customCategoryList" style="display: none;">
+                <p class="category-list-title">Custom Categories</p>
+                <div id="customCategoryItems"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="budgetModal" class="modal-mask">
+        <div class="modal-body">
+            <h4 class="modal-head-title">Monthly Budget</h4>
+            <p class="modal-sub">Set your monthly spending limit.</p>
+            <form id="budgetForm">
+                <div class="form-group">
+                    <label>Monthly Budget Amount (₹)</label>
+                    <input type="number" id="budgetInput" step="0.01" min="0" required placeholder="Enter budget amount">
+                </div>
+                <div class="budget-display" id="currentBudgetDisplay" style="display: none;">
+                    <label>Current Budget:</label>
+                    <span class="budget-value" id="currentBudgetValue">₹0.00</span>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="toggleBudgetModal(false)" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Budget</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="editCategoryModal" class="modal-mask">
+        <div class="modal-body">
+            <h4 class="modal-head-title">Edit Category</h4>
+            <p class="modal-sub">Rename your category.</p>
+            <form id="editCategoryForm">
+                <div class="form-group">
+                    <label>Category Name</label>
+                    <input type="text" id="editCatName" required placeholder="Enter new category name">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="toggleEditCategoryModal(false)" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Update Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="assets/js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "wallet-workspace",
+  "version": "1.0.0",
+  "description": "Root workspace to run SN Wallet Frontend and Backend together",
+  "main": "index.js",
+  "scripts": {
+    "backend": "cd wallet-backend && npm run dev",
+    "start": "concurrently \"npm run backend\" "
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
